@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Saffron &amp; Sage — Modern Kitchen</title>
+  <meta name="description" content="Saffron & Sage — a modern restaurant serving seasonal dishes made with locally sourced ingredients. Book a table today." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+  <!-- ===== Navbar ===== -->
+  <header class="navbar" id="navbar">
+    <nav class="container nav-inner">
+      <a href="#home" class="logo">Saffron <span>&amp;</span> Sage</a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#home" class="active">Home</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#menu">Menu</a></li>
+        <li><a href="#gallery">Gallery</a></li>
+        <li><a href="#testimonials">Reviews</a></li>
+        <li><a href="#contact">Contact</a></li>
+        <li><a href="#reservation" class="btn btn-small">Book a Table</a></li>
+      </ul>
+      <button class="hamburger" id="hamburger" aria-label="Toggle navigation">
+        <span></span><span></span><span></span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- ===== Hero ===== -->
+  <section class="hero" id="home">
+    <div class="hero-overlay"></div>
+    <div class="container hero-content">
+      <p class="hero-kicker">Est. 2015 · Farm to Table</p>
+      <h1>Seasonal food,<br />made with <em>love</em>.</h1>
+      <p class="hero-sub">
+        Locally sourced ingredients, wood-fired flavors, and a warm dining room
+        in the heart of the city.
+      </p>
+      <div class="hero-actions">
+        <a href="#reservation" class="btn">Reserve a Table</a>
+        <a href="#menu" class="btn btn-outline">View Menu</a>
+      </div>
+    </div>
+    <a href="#about" class="scroll-hint" aria-label="Scroll down">▾</a>
+  </section>
+
+  <!-- ===== About ===== -->
+  <section class="section about" id="about">
+    <div class="container grid-2">
+      <div class="about-img reveal">
+        <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=70" alt="Warm restaurant dining room" loading="lazy" />
+        <div class="about-badge">
+          <strong>10+</strong>
+          <span>Years of flavor</span>
+        </div>
+      </div>
+      <div class="reveal">
+        <p class="section-kicker">Our Story</p>
+        <h2 class="section-title">A kitchen built on craft &amp; community</h2>
+        <p>
+          Saffron &amp; Sage began as a tiny neighborhood bistro with one wood-fired
+          oven and a big idea: honest food, cooked slowly, shared generously.
+          Today our chefs work directly with local farms to build a menu that
+          changes with the seasons.
+        </p>
+        <ul class="feature-list">
+          <li>🌿 Locally sourced, organic ingredients</li>
+          <li>🔥 Wood-fired oven &amp; open kitchen</li>
+          <li>🍷 Curated wine &amp; craft cocktail list</li>
+          <li>🌱 Vegetarian &amp; vegan friendly menu</li>
+        </ul>
+        <a href="#menu" class="btn">Explore the Menu</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Menu ===== -->
+  <section class="section menu" id="menu">
+    <div class="container">
+      <p class="section-kicker center">Our Menu</p>
+      <h2 class="section-title center">What's cooking today</h2>
+
+      <div class="menu-tabs" id="menuTabs">
+        <button class="tab active" data-category="starters">Starters</button>
+        <button class="tab" data-category="mains">Mains</button>
+        <button class="tab" data-category="desserts">Desserts</button>
+        <button class="tab" data-category="drinks">Drinks</button>
+      </div>
+
+      <div class="menu-grid" id="menuGrid"><!-- items injected by JS --></div>
+    </div>
+  </section>
+
+  <!-- ===== Gallery ===== -->
+  <section class="section gallery" id="gallery">
+    <div class="container">
+      <p class="section-kicker center">Gallery</p>
+      <h2 class="section-title center">A taste of the atmosphere</h2>
+      <div class="gallery-grid">
+        <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=800&q=70" alt="Elegant plated dish" loading="lazy" class="reveal" />
+        <img src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=800&q=70" alt="Restaurant interior" loading="lazy" class="reveal" />
+        <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=800&q=70" alt="Grilled meat platter" loading="lazy" class="reveal" />
+        <img src="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=800&q=70" alt="Roasted ribs dish" loading="lazy" class="reveal" />
+        <img src="https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?auto=format&fit=crop&w=800&q=70" alt="Fresh salad bowl" loading="lazy" class="reveal" />
+        <img src="https://images.unsplash.com/photo-1551218808-94e220e084d2?auto=format&fit=crop&w=800&q=70" alt="Chef finishing a dish" loading="lazy" class="reveal" />
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Testimonials ===== -->
+  <section class="section testimonials" id="testimonials">
+    <div class="container">
+      <p class="section-kicker center">Reviews</p>
+      <h2 class="section-title center">What our guests say</h2>
+      <div class="testimonial-grid">
+        <figure class="testimonial reveal">
+          <div class="stars">★★★★★</div>
+          <blockquote>“The wood-fired lamb was unforgettable. Easily the best meal we've had this year — warm service, beautiful room.”</blockquote>
+          <figcaption>— Sarah M.</figcaption>
+        </figure>
+        <figure class="testimonial reveal">
+          <div class="stars">★★★★★</div>
+          <blockquote>“Every dish tastes like it was made just for you. The seasonal menu keeps us coming back month after month.”</blockquote>
+          <figcaption>— Daniel K.</figcaption>
+        </figure>
+        <figure class="testimonial reveal">
+          <div class="stars">★★★★★</div>
+          <blockquote>“Perfect spot for our anniversary. The staff went above and beyond, and the desserts are pure art.”</blockquote>
+          <figcaption>— Amara T.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Reservation ===== -->
+  <section class="section reservation" id="reservation">
+    <div class="container grid-2">
+      <div class="reveal">
+        <p class="section-kicker">Reservations</p>
+        <h2 class="section-title">Book your table</h2>
+        <p>Reserve online and we'll confirm by email within the hour. For parties of 8 or more, please call us directly.</p>
+        <div class="hours">
+          <h3>Opening Hours</h3>
+          <p><span>Mon – Thu</span> 11:00 — 22:00</p>
+          <p><span>Fri – Sat</span> 11:00 — 23:30</p>
+          <p><span>Sunday</span> 12:00 — 21:00</p>
+        </div>
+      </div>
+      <form class="reservation-form reveal" id="reservationForm" novalidate>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="name">Full Name</label>
+            <input type="text" id="name" name="name" placeholder="Your name" required />
+          </div>
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" name="email" placeholder="you@example.com" required />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="date">Date</label>
+            <input type="date" id="date" name="date" required />
+          </div>
+          <div class="form-group">
+            <label for="time">Time</label>
+            <input type="time" id="time" name="time" required />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="guests">Guests</label>
+            <select id="guests" name="guests">
+              <option>1 person</option>
+              <option selected>2 people</option>
+              <option>3 people</option>
+              <option>4 people</option>
+              <option>5 people</option>
+              <option>6 people</option>
+              <option>7 people</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="notes">Special Requests</label>
+            <input type="text" id="notes" name="notes" placeholder="Allergies, occasions…" />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-full">Reserve Now</button>
+        <p class="form-message" id="formMessage" role="status"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- ===== Contact / Footer ===== -->
+  <footer class="footer" id="contact">
+    <div class="container footer-grid">
+      <div>
+        <a href="#home" class="logo logo-light">Saffron <span>&amp;</span> Sage</a>
+        <p class="footer-tag">Seasonal food, made with love — in the heart of the city since 2015.</p>
+      </div>
+      <div>
+        <h4>Visit Us</h4>
+        <p>123 Market Street<br />Downtown District</p>
+        <p><a href="tel:+15551234567">+1 (555) 123-4567</a><br />
+        <a href="mailto:hello@saffronandsage.com">hello@saffronandsage.com</a></p>
+      </div>
+      <div>
+        <h4>Quick Links</h4>
+        <ul class="footer-links">
+          <li><a href="#about">About</a></li>
+          <li><a href="#menu">Menu</a></li>
+          <li><a href="#gallery">Gallery</a></li>
+          <li><a href="#reservation">Reservations</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Follow Us</h4>
+        <div class="socials">
+          <a href="#" aria-label="Instagram">Instagram</a>
+          <a href="#" aria-label="Facebook">Facebook</a>
+          <a href="#" aria-label="TikTok">TikTok</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© <span id="year"></span> Saffron &amp; Sage. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <button class="back-to-top" id="backToTop" aria-label="Back to top">↑</button>
+
+  <script src="js/script.js"></script>
+</body>
+</html>
