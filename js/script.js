@@ -3,7 +3,7 @@
 // ----- Menu data -----
 const MENU = {
   starters: [
-    { name: "Wood-Fired Flatbread", price: "$9", desc: "Garlic confit, rosemary, sea salt, olive oil.", img: "https://images.unsplash.com/photo-1573140247632-f8fd74997d5c?auto=format&fit=crop&w=300&q=60" },
+    { name: "Wood-Fired Flatbread", price: "$9", desc: "Garlic confit, rosemary, sea salt, olive oil.", img: "https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?auto=format&fit=crop&w=300&q=60" },
     { name: "Burrata & Heirloom Tomato", price: "$13", desc: "Basil oil, aged balsamic, grilled sourdough.", img: "https://images.unsplash.com/photo-1608897013039-887f21d8c804?auto=format&fit=crop&w=300&q=60" },
     { name: "Crispy Calamari", price: "$12", desc: "Lemon aioli, pickled chili, fresh herbs.", img: "https://images.unsplash.com/photo-1599487488170-d11ec9c172f0?auto=format&fit=crop&w=300&q=60" },
     { name: "Roasted Beet Salad", price: "$11", desc: "Goat cheese, candied walnuts, citrus vinaigrette.", img: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?auto=format&fit=crop&w=300&q=60" },
