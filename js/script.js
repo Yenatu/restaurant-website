@@ -1,4 +1,11 @@
 // ===== TWO A — Restaurant Website =====
+// Depends on: js/utils.js (loaded first in browser)
+
+// When loaded as a CommonJS module (Node/Jest), pull in utils explicitly.
+// In the browser these are already globals from the <script> tag.
+if (typeof require !== "undefined" && typeof $ === "undefined") {
+  var { $, $$, createObserver, observeAll, toggleClass, removeClass, showFormMessage } = require("./utils.js");
+}
 
 // ----- Menu data -----
 const MENU = {
@@ -104,10 +111,12 @@ function todayISO() {
 }
 
 // ----- DOM wiring (browser only) -----
+// Uses helpers from js/utils.js: $, $$, createObserver, observeAll,
+// toggleClass, removeClass, showFormMessage.
 function initApp() {
   // ----- Render menu -----
-  const menuGrid = document.getElementById("menuGrid");
-  const menuTabs = document.getElementById("menuTabs");
+  const menuGrid = $("menuGrid");
+  const menuTabs = $("menuTabs");
 
   function renderMenu(category) {
     menuGrid.innerHTML = menuHTML(category);
@@ -116,7 +125,7 @@ function initApp() {
   menuTabs.addEventListener("click", (e) => {
     const btn = e.target.closest(".tab");
     if (!btn) return;
-    menuTabs.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
+    $$(".tab", menuTabs).forEach((t) => t.classList.remove("active"));
     btn.classList.add("active");
     renderMenu(btn.dataset.category);
   });
@@ -124,20 +133,19 @@ function initApp() {
   renderMenu("starters");
 
   // ----- Navbar scroll state -----
-  const navbar = document.getElementById("navbar");
-  const backToTop = document.getElementById("backToTop");
+  const navbar = $("navbar");
+  const backToTop = $("backToTop");
 
   window.addEventListener("scroll", () => {
-    const scrolled = window.scrollY > 60;
-    navbar.classList.toggle("scrolled", scrolled);
-    backToTop.classList.toggle("visible", window.scrollY > 500);
+    toggleClass(navbar, "scrolled", window.scrollY > 60);
+    toggleClass(backToTop, "visible", window.scrollY > 500);
   });
 
   backToTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
 
   // ----- Mobile navigation -----
-  const hamburger = document.getElementById("hamburger");
-  const navLinks = document.getElementById("navLinks");
+  const hamburger = $("hamburger");
+  const navLinks = $("navLinks");
 
   hamburger.addEventListener("click", () => {
     hamburger.classList.toggle("open");
@@ -146,56 +154,47 @@ function initApp() {
 
   navLinks.addEventListener("click", (e) => {
     if (e.target.tagName === "A") {
-      hamburger.classList.remove("open");
-      navLinks.classList.remove("open");
+      removeClass("open", hamburger, navLinks);
     }
   });
 
   // ----- Active nav link highlighting -----
-  const sections = document.querySelectorAll("section[id], footer[id]");
   const linkMap = new Map(
-    [...document.querySelectorAll('.nav-links a[href^="#"]')].map((a) => [a.getAttribute("href").slice(1), a])
+    $$('.nav-links a[href^="#"]').map((a) => [a.getAttribute("href").slice(1), a])
   );
 
   if (typeof IntersectionObserver !== "undefined") {
-    const sectionObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          linkMap.forEach((a) => a.classList.remove("active"));
-          const link = linkMap.get(entry.target.id);
-          if (link && !link.classList.contains("btn")) link.classList.add("active");
-        });
+    const sectionObserver = createObserver(
+      (entry) => {
+        linkMap.forEach((a) => a.classList.remove("active"));
+        const link = linkMap.get(entry.target.id);
+        if (link && !link.classList.contains("btn")) link.classList.add("active");
       },
       { rootMargin: "-40% 0px -55% 0px" }
     );
-    sections.forEach((s) => sectionObserver.observe(s));
+    observeAll(sectionObserver, "section[id], footer[id]");
 
     // ----- Reveal on scroll -----
-    const revealObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("visible");
-            revealObserver.unobserve(entry.target);
-          }
-        });
+    const revealObserver = createObserver(
+      (entry, observer) => {
+        entry.target.classList.add("visible");
+        observer.unobserve(entry.target);
       },
       { threshold: 0.15 }
     );
-    document.querySelectorAll(".reveal").forEach((el) => revealObserver.observe(el));
+    observeAll(revealObserver, ".reveal");
   }
 
   // ----- Reservation form -----
-  const form = document.getElementById("reservationForm");
-  const formMessage = document.getElementById("formMessage");
+  const form = $("reservationForm");
+  const formMessage = $("formMessage");
 
-  const nameInput = document.getElementById("name");
-  const emailInput = document.getElementById("email");
-  const dateInput = document.getElementById("date");
-  const timeInput = document.getElementById("time");
-  const guestsInput = document.getElementById("guests");
-  const notesInput = document.getElementById("notes");
+  const nameInput = $("name");
+  const emailInput = $("email");
+  const dateInput = $("date");
+  const timeInput = $("time");
+  const guestsInput = $("guests");
+  const notesInput = $("notes");
   const submitBtn = form.querySelector('button[type="submit"]');
   dateInput.min = todayISO();
 
@@ -210,8 +209,7 @@ function initApp() {
 
     const error = validateReservation({ name, email, date, time });
     if (error) {
-      formMessage.textContent = error;
-      formMessage.classList.add("error");
+      showFormMessage(formMessage, error, "error");
       return;
     }
 
@@ -227,22 +225,26 @@ function initApp() {
         .insert(reservationPayload({ name, email, date, time, guests, notes }));
       if (submitBtn) submitBtn.disabled = false;
       if (dbError) {
-        formMessage.classList.remove("success");
-        formMessage.textContent =
-          "Sorry, we couldn't save your reservation. Please try again or call us.";
-        formMessage.classList.add("error");
+        showFormMessage(
+          formMessage,
+          "Sorry, we couldn't save your reservation. Please try again or call us.",
+          "error"
+        );
         return;
       }
     }
 
-    formMessage.textContent = reservationConfirmation({ name, guests, date, time });
-    formMessage.classList.add("success");
+    showFormMessage(
+      formMessage,
+      reservationConfirmation({ name, guests, date, time }),
+      "success"
+    );
     form.reset();
     dateInput.min = todayISO();
   });
 
   // ----- Footer year -----
-  document.getElementById("year").textContent = new Date().getFullYear();
+  $("year").textContent = new Date().getFullYear();
 }
 
 // Auto-initialize only in a browser with the expected markup present.

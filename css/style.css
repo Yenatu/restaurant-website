@@ -41,12 +41,16 @@ h1, h2, h3 { font-family: var(--ff-heading); color: var(--clr-dark); }
 
 .section { padding: 96px 0; }
 
-.section-kicker {
+/* Shared kicker base — uppercase accent label used in hero and sections */
+.kicker {
   text-transform: uppercase;
-  letter-spacing: 3px;
-  font-size: 0.78rem;
   font-weight: 600;
   color: var(--clr-accent);
+}
+
+.section-kicker {
+  letter-spacing: 3px;
+  font-size: 0.78rem;
   margin-bottom: 10px;
 }
 
@@ -57,6 +61,29 @@ h1, h2, h3 { font-family: var(--ff-heading); color: var(--clr-dark); }
 }
 
 .center { text-align: center; }
+
+/* ===== Shared Utilities ===== */
+
+/* Card — rounded panel with background, padding, and radius.
+   .menu-item is included so JS-rendered items get the same base styles
+   without needing the class in the template (preserves test compatibility). */
+.card,
+.menu-item {
+  background: var(--clr-cream);
+  border-radius: var(--radius);
+  padding: 18px;
+}
+
+/* Hover lift — subtle upward shift + shadow on hover */
+.hover-lift,
+.menu-item {
+  transition: var(--transition);
+}
+.hover-lift:hover,
+.menu-item:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow);
+}
 
 /* ===== Buttons ===== */
 .btn {
@@ -139,11 +166,8 @@ h1, h2, h3 { font-family: var(--ff-heading); color: var(--clr-dark); }
 }
 .hero-content { position: relative; max-width: 720px; }
 .hero-kicker {
-  text-transform: uppercase;
   letter-spacing: 4px;
   font-size: 0.8rem;
-  color: var(--clr-accent);
-  font-weight: 600;
   margin-bottom: 18px;
 }
 .hero h1 {
@@ -239,13 +263,8 @@ h1, h2, h3 { font-family: var(--ff-heading); color: var(--clr-dark); }
 .menu-item {
   display: flex;
   gap: 18px;
-  background: var(--clr-cream);
-  border-radius: var(--radius);
-  padding: 18px;
-  transition: var(--transition);
   animation: fadeUp 0.45s ease both;
 }
-.menu-item:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
 .menu-item img {
   width: 86px; height: 86px;
   border-radius: 12px;
@@ -282,6 +301,7 @@ h1, h2, h3 { font-family: var(--ff-heading); color: var(--clr-dark); }
   transition: var(--transition);
 }
 .gallery-grid img:hover { transform: scale(1.03); box-shadow: var(--shadow); }
+/* gallery images use scale instead of translateY, so hover-lift class not applied */
 
 /* ===== Testimonials ===== */
 .testimonials { background: var(--clr-dark); }
@@ -296,7 +316,6 @@ h1, h2, h3 { font-family: var(--ff-heading); color: var(--clr-dark); }
 .testimonial {
   background: var(--clr-dark-2);
   border: 1px solid rgba(255,255,255,0.08);
-  border-radius: var(--radius);
   padding: 30px;
   color: rgba(255,255,255,0.85);
 }
@@ -319,8 +338,6 @@ h1, h2, h3 { font-family: var(--ff-heading); color: var(--clr-dark); }
 .hours span { font-weight: 600; color: var(--clr-dark); }
 
 .reservation-form {
-  background: var(--clr-cream);
-  border-radius: var(--radius);
   padding: 36px;
   box-shadow: var(--shadow);
 }
