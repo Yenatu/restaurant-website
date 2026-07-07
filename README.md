@@ -1,4 +1,4 @@
-# Saffron & Sage — Restaurant Website
+# TWO A — Restaurant Website
 
 A modern, responsive restaurant website built with plain HTML, CSS, and JavaScript.
 
