@@ -26,6 +26,16 @@ const MENU = {
   ],
 };
 
+// ----- HTML escaping -----
+function escapeHTML(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 // ----- Supabase config -----
 // URL and anon (publishable) key are injected via `window` in index.html.
 // The anon key is designed to be exposed in client-side code; row-level
@@ -48,21 +58,21 @@ function getSupabaseClient() {
 function menuItemHTML(item) {
   return `
       <article class="menu-item">
-        <img src="${item.img}" alt="${item.name}" loading="lazy" />
+        <img src="${escapeHTML(item.img)}" alt="${escapeHTML(item.name)}" loading="lazy" />
         <div>
           <div class="menu-item-head">
-            <h3>${item.name}</h3>
-            <span class="price">${item.price}</span>
+            <h3>${escapeHTML(item.name)}</h3>
+            <span class="price">${escapeHTML(item.price)}</span>
           </div>
-          <p>${item.desc}</p>
+          <p>${escapeHTML(item.desc)}</p>
         </div>
       </article>`;
 }
 
 // Build the combined HTML for every item in a menu category.
 function menuHTML(category) {
-  const items = MENU[category] || [];
-  return items.map(menuItemHTML).join("");
+  if (!Object.prototype.hasOwnProperty.call(MENU, category)) return "";
+  return MENU[category].map(menuItemHTML).join("");
 }
 
 // Validate an email address.
@@ -74,6 +84,9 @@ function isValidEmail(email) {
 function validateReservation({ name, email, date, time }) {
   if (!name || !email || !date || !time) {
     return "Please fill in your name, email, date and time.";
+  }
+  if (name.length > 100) {
+    return "Name must be 100 characters or fewer.";
   }
   if (!isValidEmail(email)) {
     return "Please enter a valid email address.";
@@ -254,6 +267,7 @@ if (typeof document !== "undefined" && document.getElementById("menuGrid")) {
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     MENU,
+    escapeHTML,
     menuItemHTML,
     menuHTML,
     isValidEmail,
