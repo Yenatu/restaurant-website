@@ -4,6 +4,7 @@ const {
   menuHTML,
   isValidEmail,
   validateReservation,
+  reservationPayload,
   reservationConfirmation,
   todayISO,
 } = require("../js/script.js");
@@ -121,6 +122,40 @@ describe("validateReservation", () => {
   test("returns the invalid-email message when email is malformed", () => {
     const input = { ...valid, email: "not-an-email" };
     expect(validateReservation(input)).toBe("Please enter a valid email address.");
+  });
+});
+
+describe("reservationPayload", () => {
+  test("maps form fields to the reservations table columns", () => {
+    expect(
+      reservationPayload({
+        name: "Ada",
+        email: "ada@example.com",
+        date: "2030-01-01",
+        time: "19:00",
+        guests: "2 people",
+        notes: "Window seat",
+      })
+    ).toEqual({
+      name: "Ada",
+      email: "ada@example.com",
+      reservation_date: "2030-01-01",
+      reservation_time: "19:00",
+      guests: "2 people",
+      notes: "Window seat",
+    });
+  });
+
+  test("uses null for empty notes", () => {
+    const payload = reservationPayload({
+      name: "Ada",
+      email: "ada@example.com",
+      date: "2030-01-01",
+      time: "19:00",
+      guests: "2 people",
+      notes: "",
+    });
+    expect(payload.notes).toBeNull();
   });
 });
 

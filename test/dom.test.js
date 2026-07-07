@@ -241,3 +241,85 @@ describe("reservation form submission", () => {
     expect(document.getElementById("name").value).toBe("");
   });
 });
+
+describe("reservation form Supabase integration", () => {
+  let insertMock;
+  let fromMock;
+
+  const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+  function configureSupabase(insertResult) {
+    insertMock = jest.fn(() => Promise.resolve(insertResult));
+    fromMock = jest.fn(() => ({ insert: insertMock }));
+    window.SUPABASE_URL = "https://demo.supabase.co";
+    window.SUPABASE_ANON_KEY = "anon-key";
+    window.supabase = { createClient: jest.fn(() => ({ from: fromMock })) };
+  }
+
+  afterEach(() => {
+    delete window.supabase;
+    delete window.SUPABASE_URL;
+    delete window.SUPABASE_ANON_KEY;
+  });
+
+  function fillForm({ name, email, date, time }) {
+    document.getElementById("name").value = name;
+    document.getElementById("email").value = email;
+    document.getElementById("date").value = date;
+    document.getElementById("time").value = time;
+    return document.getElementById("reservationForm");
+  }
+
+  test("inserts the reservation and confirms on success", async () => {
+    configureSupabase({ error: null });
+    jest.resetModules();
+    loadApp();
+
+    document.getElementById("guests").value = "2 people";
+    document.getElementById("notes").value = "Window seat";
+    const form = fillForm({
+      name: "Ada",
+      email: "ada@example.com",
+      date: "2030-01-01",
+      time: "19:00",
+    });
+    form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    await flush();
+
+    expect(fromMock).toHaveBeenCalledWith("reservations");
+    expect(insertMock).toHaveBeenCalledWith({
+      name: "Ada",
+      email: "ada@example.com",
+      reservation_date: "2030-01-01",
+      reservation_time: "19:00",
+      guests: "2 people",
+      notes: "Window seat",
+    });
+
+    const msg = document.getElementById("formMessage");
+    expect(msg.classList.contains("success")).toBe(true);
+    expect(msg.textContent).toContain("Thank you, Ada!");
+    expect(document.getElementById("name").value).toBe("");
+  });
+
+  test("shows an error and keeps the form when the insert fails", async () => {
+    configureSupabase({ error: { message: "insert failed" } });
+    jest.resetModules();
+    loadApp();
+
+    const form = fillForm({
+      name: "Ada",
+      email: "ada@example.com",
+      date: "2030-01-01",
+      time: "19:00",
+    });
+    form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+    await flush();
+
+    const msg = document.getElementById("formMessage");
+    expect(msg.classList.contains("error")).toBe(true);
+    expect(msg.classList.contains("success")).toBe(false);
+    expect(msg.textContent).toContain("couldn't save your reservation");
+    expect(document.getElementById("name").value).toBe("Ada");
+  });
+});

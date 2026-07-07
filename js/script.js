@@ -1,4 +1,4 @@
-// ===== Saffron & Sage — Restaurant Website =====
+// ===== TWO A — Restaurant Website =====
 
 // ----- Menu data -----
 const MENU = {
@@ -25,6 +25,22 @@ const MENU = {
     { name: "Fresh Mint Lemonade", price: "$5", desc: "Hand-pressed lemons, garden mint, sparkling water.", img: "https://images.unsplash.com/photo-1523371683702-af24f6f0b8b1?auto=format&fit=crop&w=300&q=60" },
   ],
 };
+
+// ----- Supabase config -----
+// URL and anon (publishable) key are injected via `window` in index.html.
+// The anon key is designed to be exposed in client-side code; row-level
+// security on the `reservations` table restricts it to inserts only.
+let supabaseClient;
+function getSupabaseClient() {
+  if (typeof window === "undefined" || !window.supabase) return null;
+  const url = window.SUPABASE_URL;
+  const key = window.SUPABASE_ANON_KEY;
+  if (!url || !key) return null;
+  if (!supabaseClient) {
+    supabaseClient = window.supabase.createClient(url, key);
+  }
+  return supabaseClient;
+}
 
 // ----- Pure helpers (unit-testable, no DOM required) -----
 
@@ -63,6 +79,18 @@ function validateReservation({ name, email, date, time }) {
     return "Please enter a valid email address.";
   }
   return "";
+}
+
+// Shape a reservation form submission into the `reservations` table row.
+function reservationPayload({ name, email, date, time, guests, notes }) {
+  return {
+    name,
+    email,
+    reservation_date: date,
+    reservation_time: time,
+    guests,
+    notes: notes ? notes : null,
+  };
 }
 
 // Build the confirmation message shown after a successful reservation.
@@ -167,9 +195,11 @@ function initApp() {
   const dateInput = document.getElementById("date");
   const timeInput = document.getElementById("time");
   const guestsInput = document.getElementById("guests");
+  const notesInput = document.getElementById("notes");
+  const submitBtn = form.querySelector('button[type="submit"]');
   dateInput.min = todayISO();
 
-  form.addEventListener("submit", (e) => {
+  form.addEventListener("submit", async (e) => {
     e.preventDefault();
     formMessage.classList.remove("success", "error");
 
@@ -186,6 +216,25 @@ function initApp() {
     }
 
     const guests = guestsInput.value;
+    const notes = notesInput ? notesInput.value.trim() : "";
+
+    const client = getSupabaseClient();
+    if (client) {
+      formMessage.textContent = "Sending your reservation\u2026";
+      if (submitBtn) submitBtn.disabled = true;
+      const { error: dbError } = await client
+        .from("reservations")
+        .insert(reservationPayload({ name, email, date, time, guests, notes }));
+      if (submitBtn) submitBtn.disabled = false;
+      if (dbError) {
+        formMessage.classList.remove("success");
+        formMessage.textContent =
+          "Sorry, we couldn't save your reservation. Please try again or call us.";
+        formMessage.classList.add("error");
+        return;
+      }
+    }
+
     formMessage.textContent = reservationConfirmation({ name, guests, date, time });
     formMessage.classList.add("success");
     form.reset();
@@ -209,6 +258,7 @@ if (typeof module !== "undefined" && module.exports) {
     menuHTML,
     isValidEmail,
     validateReservation,
+    reservationPayload,
     reservationConfirmation,
     todayISO,
     initApp,
