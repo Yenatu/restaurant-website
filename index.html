@@ -35,7 +35,7 @@
   <section class="hero" id="home">
     <div class="hero-overlay"></div>
     <div class="container hero-content">
-      <p class="hero-kicker">Est. 2015 · Farm to Table</p>
+      <p class="kicker hero-kicker">Est. 2015 · Farm to Table</p>
       <h1>Seasonal food,<br />made with <em>love</em>.</h1>
       <p class="hero-sub">
         Locally sourced ingredients, wood-fired flavors, and a warm dining room
@@ -60,7 +60,7 @@
         </div>
       </div>
       <div class="reveal">
-        <p class="section-kicker">Our Story</p>
+        <p class="kicker section-kicker">Our Story</p>
         <h2 class="section-title">A kitchen built on craft &amp; community</h2>
         <p>
           TWO A began as a tiny neighborhood bistro with one wood-fired
@@ -82,7 +82,7 @@
   <!-- ===== Menu ===== -->
   <section class="section menu" id="menu">
     <div class="container">
-      <p class="section-kicker center">Our Menu</p>
+      <p class="kicker section-kicker center">Our Menu</p>
       <h2 class="section-title center">What's cooking today</h2>
 
       <div class="menu-tabs" id="menuTabs">
@@ -99,7 +99,7 @@
   <!-- ===== Gallery ===== -->
   <section class="section gallery" id="gallery">
     <div class="container">
-      <p class="section-kicker center">Gallery</p>
+      <p class="kicker section-kicker center">Gallery</p>
       <h2 class="section-title center">A taste of the atmosphere</h2>
       <div class="gallery-grid">
         <img src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=800&q=70" alt="Elegant plated dish" loading="lazy" class="reveal" />
@@ -115,22 +115,22 @@
   <!-- ===== Testimonials ===== -->
   <section class="section testimonials" id="testimonials">
     <div class="container">
-      <p class="section-kicker center">Reviews</p>
+      <p class="kicker section-kicker center">Reviews</p>
       <h2 class="section-title center">What our guests say</h2>
       <div class="testimonial-grid">
-        <figure class="testimonial reveal">
+        <figure class="testimonial card reveal">
           <div class="stars">★★★★★</div>
-          <blockquote>“The wood-fired lamb was unforgettable. Easily the best meal we've had this year — warm service, beautiful room.”</blockquote>
+          <blockquote>"The wood-fired lamb was unforgettable. Easily the best meal we've had this year — warm service, beautiful room."</blockquote>
           <figcaption>— Sarah M.</figcaption>
         </figure>
-        <figure class="testimonial reveal">
+        <figure class="testimonial card reveal">
           <div class="stars">★★★★★</div>
-          <blockquote>“Every dish tastes like it was made just for you. The seasonal menu keeps us coming back month after month.”</blockquote>
+          <blockquote>"Every dish tastes like it was made just for you. The seasonal menu keeps us coming back month after month."</blockquote>
           <figcaption>— Daniel K.</figcaption>
         </figure>
-        <figure class="testimonial reveal">
+        <figure class="testimonial card reveal">
           <div class="stars">★★★★★</div>
-          <blockquote>“Perfect spot for our anniversary. The staff went above and beyond, and the desserts are pure art.”</blockquote>
+          <blockquote>"Perfect spot for our anniversary. The staff went above and beyond, and the desserts are pure art."</blockquote>
           <figcaption>— Amara T.</figcaption>
         </figure>
       </div>
@@ -141,7 +141,7 @@
   <section class="section reservation" id="reservation">
     <div class="container grid-2">
       <div class="reveal">
-        <p class="section-kicker">Reservations</p>
+        <p class="kicker section-kicker">Reservations</p>
         <h2 class="section-title">Book your table</h2>
         <p>Reserve online and we'll confirm by email within the hour. For parties of 8 or more, please call us directly.</p>
         <div class="hours">
@@ -151,7 +151,7 @@
           <p><span>Sunday</span> 12:00 — 21:00</p>
         </div>
       </div>
-      <form class="reservation-form reveal" id="reservationForm" novalidate>
+      <form class="reservation-form card reveal" id="reservationForm" novalidate>
         <div class="form-row">
           <div class="form-group">
             <label for="name">Full Name</label>
@@ -241,6 +241,7 @@
     window.SUPABASE_URL = "";
     window.SUPABASE_ANON_KEY = "";
   </script>
+  <script src="js/utils.js"></script>
   <script src="js/script.js"></script>
 </body>
 </html>
