@@ -1,4 +1,4 @@
-# TWO A — Restaurant Website
+# 2A — Restaurant Website
 
 A modern, responsive restaurant website built with plain HTML, CSS, and JavaScript.
 
@@ -22,11 +22,11 @@ Just open `index.html` in a browser, or serve it locally:
 python3 -m http.server 8000
 ```
 
-Then visit http://localhost:8000
+Then visit [http://localhost:8000](http://localhost:8000)
 
 ## Structure
 
-```
+```text
 index.html      — page markup
 css/style.css   — all styles
 js/script.js    — menu rendering, navigation, form logic

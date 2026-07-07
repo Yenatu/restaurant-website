@@ -1,4 +1,4 @@
-// ===== TWO A — Restaurant Website =====
+// ===== 2A — Restaurant Website =====
 
 // ----- Menu data -----
 const MENU = {
