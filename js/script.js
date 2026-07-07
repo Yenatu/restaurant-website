@@ -26,6 +26,18 @@ const MENU = {
   ],
 };
 
+// Inline SVG placeholder shown when a menu image fails to load, so a broken
+// URL degrades visibly instead of leaving a broken-image icon.
+const FALLBACK_IMG =
+  "data:image/svg+xml;utf8," +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="220">' +
+      '<rect width="100%" height="100%" fill="#e9e4dc"/>' +
+      '<text x="50%" y="50%" fill="#8a8177" font-family="sans-serif" ' +
+      'font-size="14" text-anchor="middle" dominant-baseline="middle">' +
+      "Image unavailable</text></svg>"
+  );
+
 // ----- Supabase config -----
 // URL and anon (publishable) key are injected via `window` in index.html.
 // The anon key is designed to be exposed in client-side code; row-level
@@ -42,13 +54,35 @@ function getSupabaseClient() {
   return supabaseClient;
 }
 
+// ----- Error-handling helpers -----
+
+// Look up a required element, throwing a descriptive error if it is missing so
+// the failure surfaces clearly instead of a generic "null" error later on.
+function requireEl(id) {
+  const el = document.getElementById(id);
+  if (!el) throw new Error(`Missing required element: #${id}`);
+  return el;
+}
+
+// Run a feature's setup in isolation. If one feature fails to initialize, the
+// error is reported instead of silently preventing every later feature from
+// running.
+function initFeature(name, setup) {
+  try {
+    setup();
+  } catch (err) {
+    console.error(`[TWO A] Failed to initialize "${name}":`, err);
+  }
+}
+
 // ----- Pure helpers (unit-testable, no DOM required) -----
 
 // Build the HTML markup for a single menu item.
 function menuItemHTML(item) {
   return `
       <article class="menu-item">
-        <img src="${item.img}" alt="${item.name}" loading="lazy" />
+        <img src="${item.img}" alt="${item.name}" loading="lazy"
+             onerror="this.onerror=null;this.src='${FALLBACK_IMG}';" />
         <div>
           <div class="menu-item-head">
             <h3>${item.name}</h3>
@@ -106,143 +140,172 @@ function todayISO() {
 // ----- DOM wiring (browser only) -----
 function initApp() {
   // ----- Render menu -----
-  const menuGrid = document.getElementById("menuGrid");
-  const menuTabs = document.getElementById("menuTabs");
+  initFeature("menu", () => {
+    const menuGrid = requireEl("menuGrid");
+    const menuTabs = requireEl("menuTabs");
 
-  function renderMenu(category) {
-    menuGrid.innerHTML = menuHTML(category);
-  }
+    function renderMenu(category) {
+      menuGrid.innerHTML = menuHTML(category);
+    }
 
-  menuTabs.addEventListener("click", (e) => {
-    const btn = e.target.closest(".tab");
-    if (!btn) return;
-    menuTabs.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
-    btn.classList.add("active");
-    renderMenu(btn.dataset.category);
+    menuTabs.addEventListener("click", (e) => {
+      const btn = e.target.closest(".tab");
+      if (!btn) return;
+      try {
+        renderMenu(btn.dataset.category);
+      } catch (err) {
+        console.error("[TWO A] Could not render menu:", err);
+        menuGrid.innerHTML =
+          '<p class="menu-error">Sorry, this part of the menu could not be loaded.</p>';
+      }
+      menuTabs.querySelectorAll(".tab").forEach((t) => t.classList.remove("active"));
+      btn.classList.add("active");
+    });
+
+    renderMenu("starters");
   });
-
-  renderMenu("starters");
 
   // ----- Navbar scroll state -----
-  const navbar = document.getElementById("navbar");
-  const backToTop = document.getElementById("backToTop");
+  initFeature("navbar", () => {
+    const navbar = requireEl("navbar");
+    const backToTop = requireEl("backToTop");
 
-  window.addEventListener("scroll", () => {
-    const scrolled = window.scrollY > 60;
-    navbar.classList.toggle("scrolled", scrolled);
-    backToTop.classList.toggle("visible", window.scrollY > 500);
+    window.addEventListener("scroll", () => {
+      const scrolled = window.scrollY > 60;
+      navbar.classList.toggle("scrolled", scrolled);
+      backToTop.classList.toggle("visible", window.scrollY > 500);
+    });
+
+    backToTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
   });
-
-  backToTop.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
 
   // ----- Mobile navigation -----
-  const hamburger = document.getElementById("hamburger");
-  const navLinks = document.getElementById("navLinks");
+  initFeature("mobile-nav", () => {
+    const hamburger = requireEl("hamburger");
+    const navLinks = requireEl("navLinks");
 
-  hamburger.addEventListener("click", () => {
-    hamburger.classList.toggle("open");
-    navLinks.classList.toggle("open");
+    hamburger.addEventListener("click", () => {
+      hamburger.classList.toggle("open");
+      navLinks.classList.toggle("open");
+    });
+
+    navLinks.addEventListener("click", (e) => {
+      if (e.target.tagName === "A") {
+        hamburger.classList.remove("open");
+        navLinks.classList.remove("open");
+      }
+    });
   });
 
-  navLinks.addEventListener("click", (e) => {
-    if (e.target.tagName === "A") {
-      hamburger.classList.remove("open");
-      navLinks.classList.remove("open");
+  // ----- Active nav link highlighting & reveal on scroll -----
+  initFeature("scroll-observers", () => {
+    const sections = document.querySelectorAll("section[id], footer[id]");
+    const linkMap = new Map(
+      [...document.querySelectorAll('.nav-links a[href^="#"]')].map((a) => [a.getAttribute("href").slice(1), a])
+    );
+
+    if (typeof IntersectionObserver !== "undefined") {
+      const sectionObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            linkMap.forEach((a) => a.classList.remove("active"));
+            const link = linkMap.get(entry.target.id);
+            if (link && !link.classList.contains("btn")) link.classList.add("active");
+          });
+        },
+        { rootMargin: "-40% 0px -55% 0px" }
+      );
+      sections.forEach((s) => sectionObserver.observe(s));
+
+      // ----- Reveal on scroll -----
+      const revealObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("visible");
+              revealObserver.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.15 }
+      );
+      document.querySelectorAll(".reveal").forEach((el) => revealObserver.observe(el));
     }
   });
-
-  // ----- Active nav link highlighting -----
-  const sections = document.querySelectorAll("section[id], footer[id]");
-  const linkMap = new Map(
-    [...document.querySelectorAll('.nav-links a[href^="#"]')].map((a) => [a.getAttribute("href").slice(1), a])
-  );
-
-  if (typeof IntersectionObserver !== "undefined") {
-    const sectionObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          linkMap.forEach((a) => a.classList.remove("active"));
-          const link = linkMap.get(entry.target.id);
-          if (link && !link.classList.contains("btn")) link.classList.add("active");
-        });
-      },
-      { rootMargin: "-40% 0px -55% 0px" }
-    );
-    sections.forEach((s) => sectionObserver.observe(s));
-
-    // ----- Reveal on scroll -----
-    const revealObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("visible");
-            revealObserver.unobserve(entry.target);
-          }
-        });
-      },
-      { threshold: 0.15 }
-    );
-    document.querySelectorAll(".reveal").forEach((el) => revealObserver.observe(el));
-  }
 
   // ----- Reservation form -----
-  const form = document.getElementById("reservationForm");
-  const formMessage = document.getElementById("formMessage");
+  initFeature("reservation-form", () => {
+    const form = requireEl("reservationForm");
+    const formMessage = requireEl("formMessage");
 
-  const nameInput = document.getElementById("name");
-  const emailInput = document.getElementById("email");
-  const dateInput = document.getElementById("date");
-  const timeInput = document.getElementById("time");
-  const guestsInput = document.getElementById("guests");
-  const notesInput = document.getElementById("notes");
-  const submitBtn = form.querySelector('button[type="submit"]');
-  dateInput.min = todayISO();
+    const nameInput = requireEl("name");
+    const emailInput = requireEl("email");
+    const dateInput = requireEl("date");
+    const timeInput = requireEl("time");
+    const guestsInput = requireEl("guests");
+    const notesInput = document.getElementById("notes");
+    const submitBtn = form.querySelector('button[type="submit"]');
+    dateInput.min = todayISO();
 
-  form.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    formMessage.classList.remove("success", "error");
-
-    const name = nameInput.value.trim();
-    const email = emailInput.value.trim();
-    const date = dateInput.value;
-    const time = timeInput.value;
-
-    const error = validateReservation({ name, email, date, time });
-    if (error) {
-      formMessage.textContent = error;
+    const showError = (msg) => {
+      formMessage.classList.remove("success");
+      formMessage.textContent = msg;
       formMessage.classList.add("error");
-      return;
-    }
+    };
 
-    const guests = guestsInput.value;
-    const notes = notesInput ? notesInput.value.trim() : "";
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      formMessage.classList.remove("success", "error");
 
-    const client = getSupabaseClient();
-    if (client) {
-      formMessage.textContent = "Sending your reservation\u2026";
-      if (submitBtn) submitBtn.disabled = true;
-      const { error: dbError } = await client
-        .from("reservations")
-        .insert(reservationPayload({ name, email, date, time, guests, notes }));
-      if (submitBtn) submitBtn.disabled = false;
-      if (dbError) {
-        formMessage.classList.remove("success");
-        formMessage.textContent =
-          "Sorry, we couldn't save your reservation. Please try again or call us.";
-        formMessage.classList.add("error");
+      const name = nameInput.value.trim();
+      const email = emailInput.value.trim();
+      const date = dateInput.value;
+      const time = timeInput.value;
+
+      const error = validateReservation({ name, email, date, time });
+      if (error) {
+        showError(error);
         return;
       }
-    }
 
-    formMessage.textContent = reservationConfirmation({ name, guests, date, time });
-    formMessage.classList.add("success");
-    form.reset();
-    dateInput.min = todayISO();
+      const guests = guestsInput.value;
+      const notes = notesInput ? notesInput.value.trim() : "";
+
+      try {
+        const client = getSupabaseClient();
+        if (client) {
+          formMessage.textContent = "Sending your reservation\u2026";
+          if (submitBtn) submitBtn.disabled = true;
+          const { error: dbError } = await client
+            .from("reservations")
+            .insert(reservationPayload({ name, email, date, time, guests, notes }));
+          if (submitBtn) submitBtn.disabled = false;
+          if (dbError) {
+            showError("Sorry, we couldn't save your reservation. Please try again or call us.");
+            return;
+          }
+        }
+      } catch (err) {
+        // A thrown/rejected insert (e.g. network failure) would otherwise be
+        // an unhandled rejection, leaving the button disabled and no feedback.
+        console.error("[TWO A] Reservation submission failed:", err);
+        if (submitBtn) submitBtn.disabled = false;
+        showError("Sorry, we couldn't save your reservation. Please try again or call us.");
+        return;
+      }
+
+      formMessage.textContent = reservationConfirmation({ name, guests, date, time });
+      formMessage.classList.add("success");
+      form.reset();
+      dateInput.min = todayISO();
+    });
   });
 
   // ----- Footer year -----
-  document.getElementById("year").textContent = new Date().getFullYear();
+  initFeature("footer-year", () => {
+    requireEl("year").textContent = new Date().getFullYear();
+  });
 }
 
 // Auto-initialize only in a browser with the expected markup present.
