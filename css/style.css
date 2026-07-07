@@ -246,6 +246,7 @@ h1, h2, h3 { font-family: var(--ff-heading); color: var(--clr-dark); }
   animation: fadeUp 0.45s ease both;
 }
 .menu-item:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+.menu-error { grid-column: 1 / -1; text-align: center; color: var(--clr-muted, #8a8177); padding: 24px; }
 .menu-item img {
   width: 86px; height: 86px;
   border-radius: 12px;
