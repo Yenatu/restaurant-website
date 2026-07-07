@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Saffron &amp; Sage — Modern Kitchen</title>
-  <meta name="description" content="Saffron & Sage — a modern restaurant serving seasonal dishes made with locally sourced ingredients. Book a table today." />
+  <title>TWO A — Modern Kitchen</title>
+  <meta name="description" content="TWO A — a modern restaurant serving seasonal dishes made with locally sourced ingredients. Book a table today." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
@@ -15,7 +15,7 @@
   <!-- ===== Navbar ===== -->
   <header class="navbar" id="navbar">
     <nav class="container nav-inner">
-      <a href="#home" class="logo">Saffron <span>&amp;</span> Sage</a>
+      <a href="#home" class="logo">TWO <span>A</span></a>
       <ul class="nav-links" id="navLinks">
         <li><a href="#home" class="active">Home</a></li>
         <li><a href="#about">About</a></li>
@@ -63,7 +63,7 @@
         <p class="section-kicker">Our Story</p>
         <h2 class="section-title">A kitchen built on craft &amp; community</h2>
         <p>
-          Saffron &amp; Sage began as a tiny neighborhood bistro with one wood-fired
+          TWO A began as a tiny neighborhood bistro with one wood-fired
           oven and a big idea: honest food, cooked slowly, shared generously.
           Today our chefs work directly with local farms to build a menu that
           changes with the seasons.
@@ -200,7 +200,7 @@
   <footer class="footer" id="contact">
     <div class="container footer-grid">
       <div>
-        <a href="#home" class="logo logo-light">Saffron <span>&amp;</span> Sage</a>
+        <a href="#home" class="logo logo-light">TWO <span>A</span></a>
         <p class="footer-tag">Seasonal food, made with love — in the heart of the city since 2015.</p>
       </div>
       <div>
@@ -221,19 +221,26 @@
       <div>
         <h4>Follow Us</h4>
         <div class="socials">
-          <a href="#" aria-label="Instagram">Instagram</a>
-          <a href="#" aria-label="Facebook">Facebook</a>
-          <a href="#" aria-label="TikTok">TikTok</a>
+          <a href="https://www.instagram.com/yena_tu19/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">Instagram</a>
+          <a href="https://web.facebook.com/ayene.addisie.336" target="_blank" rel="noopener noreferrer" aria-label="Facebook">Facebook</a>
+          <a href="https://www.tiktok.com/@pele_192?lang=en" target="_blank" rel="noopener noreferrer" aria-label="TikTok">TikTok</a>
         </div>
       </div>
     </div>
     <div class="footer-bottom">
-      <p>© <span id="year"></span> Saffron &amp; Sage. All rights reserved.</p>
+      <p>© <span id="year"></span> TWO A. All rights reserved.</p>
     </div>
   </footer>
 
   <button class="back-to-top" id="backToTop" aria-label="Back to top">↑</button>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+  <script>
+    // TWO A — Supabase project config. The anon key is a public/publishable
+    // key (safe to ship); reservations are protected by insert-only RLS.
+    window.SUPABASE_URL = "";
+    window.SUPABASE_ANON_KEY = "";
+  </script>
   <script src="js/script.js"></script>
 </body>
 </html>
